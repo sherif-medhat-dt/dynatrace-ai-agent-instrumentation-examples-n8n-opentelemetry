@@ -3,6 +3,7 @@ This sample instruments n8n workflows with Dynatrace using OpenLLMetry, routed t
 
 ## What this sample does
 
+- Enables n8n OpenTelemetry
 - Runs an `OTEL Collector` that captures n8n self-hosted instance telemetry
 - Exports **traces**, **metrics** and **logs** directly to Dynatrace via OTLP HTTP
 - Emits `Workflow Traces`, `LLM Usage`, `Instance and Execution Metrics` out of the box
@@ -65,9 +66,16 @@ DT_SERVICE_NAME=n8n
 
 ```
 
-### Configure the OTel Collector
+### Observe the OTel Collector confiugration
 
-Add the following to your collector config to receive from the app and forward to Dynatrace:
+Notable Observations that makes Dynatrace identify the instumentation:
+- resource/n8n_logs: sets the service.name attribute to associate the Logs with the discovered service in Dyantrace
+- resource/n8n_metrics: sets the service.name attribute to associate the Logs with the discovered service in Dyantrace
+- transform/n8n:
+  -- set workflow.execute parent span as root and type server to make the n8n service discoverable in dynatrace
+  -- Renames the default workflow.execute parent spans rename to workflow.execute/[workflow.id] to have granular endpoint per Workflow
+  -- Renames the default node.execute inner spans rename to node.execute/[node.type] to have meanfigul inner spans of the different nodes executed within a Workflow
+
 
 ```yaml
 receivers:
@@ -153,11 +161,19 @@ service:
 ```
 
 
-## Install and run
- // For a quick setup guide, you can use the deployemnt guide here, and update the ".env" and "otel-collector-config.yaml" from this guide
- // Collector
- // n8n Interface Otel
- // n8n sample workflow
+### Install and run
+ ```bash
+docker compose up
+```
+
+### Verify in Dynatrace
+
+```dql
+fetch spans, from:now()-1h
+| filter service.name == "n8n" //replace with the service name you configured in the n8n settings
+| sort timestamp desc
+| limit 50
+```
 
 
 ## Dynatrace AI Observability views
