@@ -3,16 +3,16 @@ This sample instruments n8n workflows with Dynatrace using OpenLLMetry, routed t
 
 ## What this sample does
 
+- Installs a `Self hosted n8n` on Docker 
 - Enables n8n OpenTelemetry
-- Runs an `OTEL Collector` that captures n8n self-hosted instance telemetry
-- Exports **traces**, **metrics** and **logs** directly to Dynatrace via OTLP HTTP
-- Emits `Workflow Traces`, `LLM Usage`, `Instance and Execution Metrics` out of the box
+- Runs an `OTEL Collector` on Docker that captures n8n self-hosted instance telemetry
+- Emits `Workflow Traces`, `LLM Usage`, `Instance and Execution Metrics` from n8n directly to Dynatrace via OTLP HTTP
 - Dashboards to visualize Workflows Health and Performance, LLM Usage and Audit Logs
   
 ## How it works
 
 - The n8n self-instruments via OTel natively.
-- Telemetry will be routed through a OTEL Collector, that will be used to enrich, associate and retransform the traces, metrics, and logs 
+- Telemetry will be routed through a OTEL Collector, that is configured to emit, enrich, associate and retransform the traces, metrics, and logs to be properly ingested by Dynatrace
 - Everything will work out of the box at this point, the guide will provide the necessary logs parsing queries and Dashbaords to get you instant value
 
 ## How to use
@@ -125,6 +125,10 @@ processors:
 docker compose up
 ```
 
+### n8n Configuration
+
+### n8n import sample workflow
+
 ### Verify in Dynatrace
 
 ```dql
@@ -134,8 +138,17 @@ fetch spans, from:now()-1h
 | limit 50
 ```
 
-
 ## Dynatrace AI Observability views
+- **Services**
+  - Service Discovered
+  - Associated Logs
+  - Associated 
+- **Dashboard**
+  - Associated 
+- **Logs**
+  - DQL
+- **Metrics**
+  - Explorer
 
 ## OTLP signals exported
 
