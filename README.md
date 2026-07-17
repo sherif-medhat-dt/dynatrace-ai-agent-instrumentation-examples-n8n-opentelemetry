@@ -66,36 +66,19 @@ DT_SERVICE_NAME=n8n
 
 ```
 
-### Observe the OTel Collector confiugration
+### Observe the OTEL Collector Processor Configuration
 
-Notable Observations that makes Dynatrace identify the instumentation:
-- resource/n8n_logs: sets the service.name attribute to associate the Logs with the discovered service in Dyantrace
-- resource/n8n_metrics: sets the service.name attribute to associate the Logs with the discovered service in Dyantrace
-- transform/n8n:
-  -- set workflow.execute parent span as root and type server to make the n8n service discoverable in dynatrace
-  -- Renames the default workflow.execute parent spans rename to workflow.execute/[workflow.id] to have granular endpoint per Workflow
-  -- Renames the default node.execute inner spans rename to node.execute/[node.type] to have meanfigul inner spans of the different nodes executed within a Workflow
-
+Notable observations that make the instrumentation work correctly in Dynatrace:
+- **resource/n8n_logs**
+  - Sets the `service.name` attribute to associate logs with the corresponding discovered service in Dynatrace.
+- **resource/n8n_metrics**
+  - Sets the `service.name` attribute to associate metrics with the corresponding discovered service in Dynatrace.
+- **transform/n8n**
+  - Sets the `workflow.execute` parent span as the root span and assigns it the `server` span kind, making the n8n service discoverable in Dynatrace.
+  - Renames the default `workflow.execute` parent spans to `workflow.execute/[workflow.id]`, providing granular service endpoints for each workflow.
+  - Renames the default `node.execute` child spans to `node.execute/[node.type]`, creating meaningful inner span names that clearly represent the individual node types executed within a workflow.
 
 ```yaml
-receivers:
-  otlp:
-    protocols:
-      grpc:
-        endpoint: 0.0.0.0:4317
-      http:
-        endpoint: 0.0.0.0:4318
-  filelog:
-    include: /n8nlogs/*.log
-  prometheus:
-    config:
-      scrape_configs:
-        - job_name: 'otel-collector'
-          scrape_interval: 5s
-          metrics_path: /metrics
-          static_configs:
-            - targets: ['n8n:5678']
-
 processors:
   batch:
     send_batch_size: 500
@@ -134,30 +117,6 @@ processors:
             where IsMatch(name, "^node\\.execute$")
             and resource.attributes["service.name"] == "${env:DT_SERVICE_NAME}"
             and attributes["n8n.node.type"] != nil
-
-
-exporters:
-  debug:
-    verbosity: detailed
-
-  otlphttp/dynatrace:
-    endpoint: "${env:DT_ENVIRONMENT_URL}/api/v2/otlp"
-    headers: 
-      Authorization: "Api-Token ${env:DT_API_TOKEN}"
-service:
-  pipelines:
-    logs:
-      receivers: [filelog]
-      processors: [resource/n8n_logs,batch]
-      exporters: [otlphttp/dynatrace]
-    metrics:
-      receivers: [prometheus]
-      processors: [resource/n8n_metrics,cumulativetodelta,batch]
-      exporters: [debug, otlphttp/dynatrace]
-    traces:
-      receivers: [otlp]
-      processors: [transform/n8n]
-      exporters: [otlphttp/dynatrace]
 ```
 
 
