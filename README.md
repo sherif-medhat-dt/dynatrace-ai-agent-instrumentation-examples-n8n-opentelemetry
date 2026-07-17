@@ -1,5 +1,5 @@
 # n8n + Dynatrace
-This sample instruments n8n workflows with Dynatrace using OpenLLMetry, routed through an OpenTelemetry Collector that captures Metrics, Traces and Logs and do the required tagging and enrichments for full discovery and granularity in Dynatrace.
+This sample instruments n8n workflows with Dynatrace using OpenTelemetry, routed through an OpenTelemetry Collector that captures Metrics, Traces and Logs and do the required tagging on Metrics and Logs, and transformation on Traces for full discovery and granularity in Dynatrace, with Ready made Dashboards for instant value.
 
 ## What this sample does
 
